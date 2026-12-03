@@ -24,32 +24,34 @@ const SCREEN_LIGHT = {
   toneMapped: false,
 } as const;
 
-// Körperprofil als Anteil der Gesamthöhe: [Höhe, Radius].
-// Form wie im Logo (hohe Schultern, schlanker Fuß, runder Kopf auf schmalem Hals),
-// aber kräftiger, damit sie neben der Menschenfigur nicht zierlich wirkt.
+// Körperprofil als Anteil der Gesamthöhe: [Höhe, Radius], aus der Vorlage
+// 1000001776.png ausgemessen: leicht geöffneter Fuß, kleine Wölbung unten,
+// Taille bei 40 %, breiteste Stelle bei 60 %, langer schmaler Hals.
 const BODY: [number, number][] = [
-  [0.0, 0.058],
-  [0.02, 0.077],
-  [0.06, 0.093],
-  [0.12, 0.105],
-  [0.2, 0.113],
-  [0.28, 0.117],
-  [0.34, 0.121],
-  [0.4, 0.126],
-  [0.46, 0.144],
-  [0.52, 0.159],
-  [0.57, 0.165],
-  [0.62, 0.16],
-  [0.665, 0.14],
-  [0.7, 0.112],
-  [0.73, 0.083],
-  [0.755, 0.067],
-  [0.775, 0.061],
-  [0.8, 0.054],
-  [0.82, 0.04],
-  [0.85, 0.0],
+  [0.0, 0.1],
+  [0.025, 0.094],
+  [0.06, 0.085],
+  [0.11, 0.079],
+  [0.17, 0.085],
+  [0.24, 0.094],
+  [0.29, 0.092],
+  [0.34, 0.084],
+  [0.39, 0.077],
+  [0.43, 0.081],
+  [0.48, 0.1],
+  [0.53, 0.123],
+  [0.58, 0.137],
+  [0.62, 0.137],
+  [0.67, 0.127],
+  [0.72, 0.106],
+  [0.76, 0.08],
+  [0.79, 0.058],
+  [0.815, 0.049],
+  [0.84, 0.048],
+  [0.865, 0.03],
+  [0.885, 0.0],
 ];
-const HEAD_RADIUS = 0.118;
+const HEAD_RADIUS = 0.082;
 const HEAD_CENTER = 1 - HEAD_RADIUS;
 
 function bodyRadius(h: number) {
@@ -73,7 +75,7 @@ export function lightFigureRadius(h: number) {
   const dy = h - HEAD_CENTER;
   const head = Math.sqrt(Math.max(0, HEAD_RADIUS * HEAD_RADIUS - dy * dy));
   if (h > 0.97) return head; // Kopf oben rein kugelig
-  const k = 0.012;
+  const k = 0.02;
   const m = THREE.MathUtils.clamp(0.5 + (0.5 * (body - head)) / k, 0, 1);
   return head + (body - head) * m + k * m * (1 - m);
 }
@@ -81,14 +83,14 @@ export function lightFigureRadius(h: number) {
 // Verdrehte Lichtbänder: [Startwinkel, Windungen, Breite (rad), Phase, Einschnürungen, Radiusfaktor, Ende, Anfang].
 const RIBBONS: [number, number, number, number, number, number, number, number?][] = [
   [0.0, 1.05, 0.95, 0.0, 1.2, 0.985, 0.965],
-  [1.3, -0.9, 0.85, 1.3, 1.5, 0.985, 0.8],
+  [1.3, -0.9, 0.85, 1.3, 1.5, 0.985, 0.83],
   [2.6, 0.95, 0.9, 2.2, 1.0, 0.985, 0.93],
-  [3.9, -1.1, 0.8, 0.7, 1.4, 0.97, 0.79],
-  [5.1, 0.8, 0.85, 2.9, 1.1, 0.985, 0.82],
-  [4.4, -0.65, 1.1, 0.4, 0.9, 0.62, 0.76],
+  [3.9, -1.1, 0.8, 0.7, 1.4, 0.97, 0.825],
+  [5.1, 0.8, 0.85, 2.9, 1.1, 0.985, 0.84],
+  [4.4, -0.65, 1.1, 0.4, 0.9, 0.62, 0.8],
   // Feine Wirbel in der Kopfkugel.
-  [0.8, 2.4, 1.0, 0.5, 3.0, 0.9, 0.99, 0.785],
-  [3.6, -2.0, 0.9, 1.7, 2.4, 0.82, 0.985, 0.79],
+  [0.8, 2.4, 1.0, 0.5, 3.0, 0.9, 0.99, 0.83],
+  [3.6, -2.0, 0.9, 1.7, 2.4, 0.82, 0.985, 0.835],
 ];
 
 const SHARED_VERTEX = `
@@ -119,7 +121,7 @@ function shellMaterial(uniforms: Record<string, THREE.IUniform>) {
         float rim = pow(edge, 5.0);
         float sheen = pow(edge, 1.6);
         // Kopf und Fuß leuchten etwas stärker, wie in der Vorlage.
-        float head = smoothstep(0.77, 0.82, vHeight);
+        float head = smoothstep(0.81, 0.86, vHeight);
         float foot = exp(-vHeight * 16.0);
         float alpha = rim * 1.15 + sheen * (0.08 + head * 0.3) + 0.02
           + head * (0.14 + 0.42 * sheen + 0.12 * smoothstep(0.9, 1.0, vHeight)) + foot * 0.25;
@@ -252,7 +254,7 @@ function createInnerGlow(height: number, color: THREE.Color) {
           float ends = smoothstep(-0.03, 0.02, p.y) * (1.0 - smoothstep(0.99, 1.05, p.y));
           float body = exp(-pow(radial / (r * 0.78), 2.0) * 1.6);
           float halo = exp(-pow(radial / (soft * 1.9 + 0.025), 2.0) * 1.6);
-          float head = smoothstep(0.78, 0.85, p.y);
+          float head = smoothstep(0.81, 0.88, p.y);
           float foot = 1.0 + 2.2 * exp(-p.y * 14.0);
           float mist = 0.82 + 0.18 * sin(p.y * 26.0 + p.x * 30.0 + time * 0.5) * sin(p.z * 28.0 - p.y * 17.0 + time * 0.35);
           float sampleDensity = (body * (0.8 + 1.4 * head) * mist + halo * 0.36) * foot * ends;
