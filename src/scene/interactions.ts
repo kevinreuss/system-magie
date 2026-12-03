@@ -75,6 +75,8 @@ export function setupInteractions({
     startX: number;
     startY: number;
   } | null = null;
+  /** Tipp ins Leere hebt die Auswahl auf; Wischen (Kamera drehen) nicht. */
+  let pendingEmptyTap: { pointerId: number; startX: number; startY: number } | null = null;
   const FIGURE_CLICK_MAX_PX = 8;
   function getFigureRoots() {
     // Die Figur, deren Augen die Kamera nutzt, darf keine Treffer abfangen.
@@ -121,6 +123,8 @@ export function setupInteractions({
     }
   }
   function onPointerDown(e: PointerEvent) {
+    // Ein zweiter Finger (Zoomen) ist kein Tipp.
+    pendingEmptyTap = null;
     if (dragState || pendingFigurePick || figureViewLookDrag) return;
     const r = updatePointer(e);
     raycaster.setFromCamera(r, camera);
@@ -137,7 +141,8 @@ export function setupInteractions({
         renderer.domElement.setPointerCapture(e.pointerId);
         return;
       }
-      if (e.button === 0) setSelectedFigureId(null);
+      if (e.button === 0 && e.isPrimary)
+        pendingEmptyTap = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY };
       return;
     }
     let root = hits[0].object;
@@ -237,6 +242,12 @@ export function setupInteractions({
     }
   }
   function onPointerUp(e: PointerEvent) {
+    if (pendingEmptyTap && e.pointerId === pendingEmptyTap.pointerId) {
+      const moved = Math.hypot(e.clientX - pendingEmptyTap.startX, e.clientY - pendingEmptyTap.startY);
+      pendingEmptyTap = null;
+      if (e.type === 'pointerup' && moved < FIGURE_CLICK_MAX_PX) setSelectedFigureId(null);
+      return;
+    }
     if (figureViewLookDrag && e.pointerId === figureViewLookDrag.pointerId) {
       figureViewLookDrag = null;
       // Umschauen nach links/rechts hat die Figur gedreht: Drehung wie nach dem Ziehen übernehmen.

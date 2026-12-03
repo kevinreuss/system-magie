@@ -120,18 +120,7 @@ function createFog(textures: SymbolTextures) {
     puff((x / 100 - 0.5) * w, (1 - y / 100) * h, (random() - 0.5) * w * 0.35,
       2 * r * w * 1.25, 2 * r * h * 1.1, opacity, 3);
   }
-  // Weicher Schatten auf dem Brett.
-  const shadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(w * 0.85, w * 0.32),
-    new THREE.MeshBasicMaterial({
-      map: textures.fogPuff, color: 0x172333, opacity: 0.45, transparent: true,
-      depthWrite: false, toneMapped: false,
-    }),
-  );
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.003;
-  shadow.renderOrder = 1;
-  model.add(shadow);
+  // Nebel wirft bewusst keinen Schatten aufs Brett.
   // Hülle für Greifen und Randprüfung: Breite und Höhe des Nebelbilds.
   const hull = new THREE.Mesh(new THREE.BoxGeometry(w, h, w * 0.45), new THREE.MeshBasicMaterial({ visible: false }));
   hull.position.y = h / 2;

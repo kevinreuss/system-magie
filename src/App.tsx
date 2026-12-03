@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { SceneViewport } from './components/SceneViewport';
-import { Sidebar } from './components/Sidebar';
-import { SettingsMenu } from './components/SettingsMenu';
+import { Toolbar } from './components/Toolbar';
 import { createSceneStore } from './state/sceneState';
 import type { SceneController } from './state/types';
 export function App() {
@@ -34,18 +33,7 @@ export function App() {
         onReady={setController}
         onError={showError}
       />
-      <SettingsMenu />
-      <Sidebar state={state} controller={controller}>
-        <button
-          type="button"
-          id="exit-figure-view"
-          aria-label="Figurensicht beenden"
-          style={{ display: state.figureViewId === null ? 'none' : 'block' }}
-          onClick={() => controller?.exitFigureView()}
-        >
-          Figurensicht beenden
-        </button>
-      </Sidebar>
+      <Toolbar state={state} controller={controller} />
       <div
         id="boot-error"
         role="alert"

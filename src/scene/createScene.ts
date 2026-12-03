@@ -100,7 +100,7 @@ export function createScene(
       figureViewId: figureView.activeId,
     });
   }
-  /** Auswahl: Sidebar; Drehen durch Ziehen am unteren Figurendrittel. */
+  /** Auswahl: Leiste oben; Drehen durch Ziehen am unteren Figurendrittel. */
   let selectedFigureId: number | null = null;
   function getPlacementById(id: number | null) {
     return placements.find((p) => p.id === id) ?? null;

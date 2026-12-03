@@ -14,34 +14,21 @@ export function FigureColorPicker({
     hex === null
       ? type.defaultColorName
       : FIGURE_COLORS.find((c) => c.hex === hex)!.name;
-  const preview = (hex: number | null) => ({
-    backgroundImage: `url(${controller.getPreview(figure.type, hex)})`,
-  });
   return (
-    <div className="figure-color-wrap">
-      <div
-        className="figure-color-dropdown is-open"
-        role="group"
-        aria-label="Farbe wählen"
-      >
-        {colors.map((color) => (
-          <button
-            key={color.name}
-            type="button"
-            className="figure-color-opt"
-            title={colorName(color.hex)}
-            aria-label={colorName(color.hex)}
-            aria-pressed={figure.woodColor === color.hex}
-            style={preview(color.hex)}
-            onClick={(event) => {
-              event.stopPropagation();
-              controller.setColor(figure.id, color.hex);
-            }}
-          >
-            {colorName(color.hex)}
-          </button>
-        ))}
-      </div>
+    <div className="color-grid" role="group" aria-label="Farbe wählen">
+      {colors.map((color) => (
+        <button
+          key={color.name}
+          type="button"
+          className="color-opt"
+          title={colorName(color.hex)}
+          aria-pressed={figure.woodColor === color.hex}
+          style={{ backgroundImage: `url(${controller.getPreview(figure.type, color.hex)})` }}
+          onClick={() => controller.setColor(figure.id, color.hex)}
+        >
+          {colorName(color.hex)}
+        </button>
+      ))}
     </div>
   );
 }
