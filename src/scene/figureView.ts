@@ -24,17 +24,21 @@ export function createFigureView(
   }
   /** Figurensicht: Mitte zwischen den Augen, Blick wie Pfeil (+lokal Z); nur umschauen, kein Zoom/Pan */
   let figureViewPlacement: THREE.Group | null = null;
-  let figureViewYaw = 0;
+  // Links/rechts dreht die Figur selbst (rotation.y); nur Hoch/Runter ist reiner Kamerablick.
   let figureViewPitch = 0;
   const _fvEyeL = new THREE.Vector3();
   const _fvEyeR = new THREE.Vector3();
   const _fvEyeMid = new THREE.Vector3();
-  const _fvFwdBase = new THREE.Vector3();
   const _fvFwd = new THREE.Vector3();
   const _fvRight = new THREE.Vector3();
   const _fvUp = new THREE.Vector3(0, 1, 0);
   const _fvQuat = new THREE.Quaternion();
+  /** Die eigene Figur ist in ihrer Sicht unsichtbar, sonst steckt die Kamera teils in ihr. */
+  function setPlacementVisible(visible: boolean) {
+    if (figureViewPlacement) figureViewPlacement.visible = visible;
+  }
   function exitFigureView() {
+    setPlacementVisible(true);
     figureViewPlacement = null;
     camera.position.copy(startCameraPos);
     camera.quaternion.copy(startCameraQuat);
@@ -48,8 +52,9 @@ export function createFigureView(
   }
   function enterFigureView(p: THREE.Group) {
     if (!p?.userData?.mesh) return;
+    setPlacementVisible(true);
     figureViewPlacement = p;
-    figureViewYaw = 0;
+    setPlacementVisible(false);
     figureViewPitch = 0;
     controls.enabled = false;
     controls.enableZoom = false;
@@ -70,13 +75,7 @@ export function createFigureView(
       _fvEyeMid.copy(_fvEyeL).add(_fvEyeR).multiplyScalar(0.5);
     }
     mesh.getWorldQuaternion(_fvQuat);
-    _fvFwdBase.set(0, 0, 1).applyQuaternion(_fvQuat).normalize();
-    const bx = _fvFwdBase.x;
-    const by = _fvFwdBase.y;
-    const bz = _fvFwdBase.z;
-    const cosY = Math.cos(figureViewYaw);
-    const sinY = Math.sin(figureViewYaw);
-    _fvFwd.set(bx * cosY + bz * sinY, by, -bx * sinY + bz * cosY).normalize();
+    _fvFwd.set(0, 0, 1).applyQuaternion(_fvQuat).normalize();
     _fvRight.crossVectors(_fvUp, _fvFwd);
     if (_fvRight.lengthSq() < 1e-10) _fvRight.set(1, 0, 0);
     else _fvRight.normalize();
@@ -97,7 +96,8 @@ export function createFigureView(
     exit: exitFigureView,
     update: updateFigureViewCamera,
     look(dx: number, dy: number) {
-      figureViewYaw -= dx * 0.005;
+      // Wie Drehen in der normalen Ansicht: nur die Richtung ändert sich, nicht der Platz.
+      if (figureViewPlacement) figureViewPlacement.rotation.y -= dx * 0.005;
       figureViewPitch = THREE.MathUtils.clamp(
         figureViewPitch + dy * 0.005,
         -Math.PI / 2 + 0.12,

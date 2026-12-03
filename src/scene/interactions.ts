@@ -239,6 +239,8 @@ export function setupInteractions({
   function onPointerUp(e: PointerEvent) {
     if (figureViewLookDrag && e.pointerId === figureViewLookDrag.pointerId) {
       figureViewLookDrag = null;
+      // Umschauen nach links/rechts hat die Figur gedreht: Drehung wie nach dem Ziehen übernehmen.
+      onTransform();
       try {
         renderer.domElement.releasePointerCapture(e.pointerId);
       } catch (_) {}

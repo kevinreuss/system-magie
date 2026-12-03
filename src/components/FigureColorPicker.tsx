@@ -1,5 +1,5 @@
 import { FIGURE_COLORS } from '../figures/colors';
-import { figureTypes } from '../figures';
+import { figureType } from '../figures';
 import type { FigureData, SceneController } from '../state/types';
 export function FigureColorPicker({
   figure,
@@ -8,9 +8,11 @@ export function FigureColorPicker({
   figure: FigureData;
   controller: SceneController;
 }) {
+  const type = figureType(figure.type);
+  const colors = FIGURE_COLORS.filter((color) => color.hex === null || !type.hiddenColors?.includes(color.hex));
   const colorName = (hex: number | null) =>
     hex === null
-      ? figureTypes[figure.type].defaultColorName
+      ? type.defaultColorName
       : FIGURE_COLORS.find((c) => c.hex === hex)!.name;
   const preview = (hex: number | null) => ({
     backgroundImage: `url(${controller.getPreview(figure.type, hex)})`,
@@ -22,7 +24,7 @@ export function FigureColorPicker({
         role="group"
         aria-label="Farbe wählen"
       >
-        {FIGURE_COLORS.map((color) => (
+        {colors.map((color) => (
           <button
             key={color.name}
             type="button"

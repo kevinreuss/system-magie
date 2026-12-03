@@ -39,7 +39,9 @@ Ein Merge in `main` startet die Veröffentlichung automatisch. Bei einem manuell
 - `src/rooms/`: Raumkatalog und Winterraum mit Beleuchtung, Startkamera und Aufstellfläche.
 - `src/state/`: typisierte Figurendaten und kleiner Store für die Oberfläche; keine Three.js-Objekte.
 - `src/assets/textures/`: unveränderte Bilddaten aus dem Prototyp als reguläre Bilddateien.
-- `original-files/`: historische Entwürfe, nicht Teil des Builds.
+- `animals/`: Tiermodelle (`.glb`), eingebunden über `src/figures/animals.ts`.
+- `src/assets/figure-icons/`: Vorschaubilder im Hinzufügen-Menü, eine Datei je Typ. Nach Änderungen an einer Figur neu erzeugen: `npm run dev`, dann `/tools/figure-icons.html` öffnen und die Bilder dort herunterladen.
+- `z-original-material/`: historische Entwürfe und Bildvorlagen, nicht Teil des Builds.
 
 React verwaltet die Oberfläche; `createScene` stellt die Aktionen bereit und meldet Datenänderungen über den Store zurück. Die 3D-Animationsschleife läuft unabhängig von React. Positionen werden nach dem Ziehen/Drehen synchronisiert, statt React bei jedem Animationsframe neu zu rendern. Die Daten liegen bisher nur im Arbeitsspeicher; Speichern/Laden ist noch keine Funktion.
 

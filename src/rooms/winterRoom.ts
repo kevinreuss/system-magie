@@ -13,6 +13,8 @@ export function createTexturedRoom(
   textureSources: Record<string, string>,
   halfWidth = W_ROOM,
   cropWalls = true,
+  /** Farbton je Fläche (Schlüssel wie in textureSources), multipliziert mit der Textur. */
+  surfaceTints: Record<string, number> = {},
 ) {
   return {
     id,
@@ -204,7 +206,7 @@ export function createTexturedRoom(
                   def.solid[2],
                   THREE.SRGBColorSpace,
                 )
-              : 0xffffff,
+              : new THREE.Color().setHex(surfaceTints[def.key!] ?? 0xffffff, THREE.SRGBColorSpace),
             toneMapped: false,
             side: THREE.DoubleSide,
           });

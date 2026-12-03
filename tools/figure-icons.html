@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Vorschaubilder der Figuren erzeugen</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #24201a; color: #eee; padding: 20px; }
+    #icons { display: flex; flex-wrap: wrap; gap: 16px; }
+    figure { margin: 0; text-align: center; font-size: 12px; }
+    img { width: 96px; height: 96px; background: #2e2a23; border-radius: 10px; display: block; margin-bottom: 4px; }
+    a { color: #e0c48f; }
+  </style>
+</head>
+<body>
+  <h1>Vorschaubilder der Figuren</h1>
+  <p>Rendert jede Figur aus dem Katalog. Bilder herunterladen und unter
+    <code>src/assets/figure-icons/&lt;typ&gt;.png</code> speichern.</p>
+  <p id="status">Wird gerendert …</p>
+  <div id="icons"></div>
+  <script type="module" src="./figureIcons.ts"></script>
+</body>
+</html>

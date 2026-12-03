@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { FigureMesh } from './types';
 
 /**
- * Leuchtfigur nach bild-material/1000001776.png und logo.png:
+ * Leuchtfigur nach z-original-material/bild-material/1000001776.png und logo.png:
  * runde Kopfkugel, schmaler Hals, flaschenförmiger Körper aus verdrehten
  * Lichtbändern, heller Fußpunkt und feine Funken.
  * Alle Teile leuchten additiv und teilen sich eine Farbe, damit die

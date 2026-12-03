@@ -173,6 +173,11 @@ button:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 3p
 .flyout-right > .flyout-bridge { left: 100%; padding-left: 10px; }
 .flyout-left > .flyout-bridge { right: 100%; padding-right: 10px; top: auto; bottom: -7px; }
 .flyout-panel { max-height: calc(100dvh - 120px); overflow-y: auto; }
+/* Hinzufügen-Menü: Vorschaubilder statt Namen, der Name steht im Tooltip. */
+.flyout-panel.icon-panel { width: auto; }
+.icon-grid { display: grid; grid-template-columns: repeat(2, 64px); gap: 4px; }
+.cascade-panel button.figure-icon-option { justify-content: center; width: 64px; height: 64px; min-height: 0; padding: 4px; }
+.figure-icon-option img { width: 56px; height: 56px; display: block; pointer-events: none; }
 .menu-note { margin: 6px 10px 8px; padding-top: 10px; border-top: 1px solid #c4a57426; color: #b6aa97; font-size: 11px; line-height: 1.5; }
 .menu-check { color: var(--accent-gold); }
 @media (max-width: 420px) {

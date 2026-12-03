@@ -76,6 +76,7 @@ export function createHumanLibrary(
     return profile;
   }
   const figureControl = variant === 'humanV49' ? HUMAN_V49_CONTROL : V36_CONTROL;
+  const crossGrain = variant === 'humanV49';
   const figureProfile = buildCatmullRomProfile(figureControl);
   const figureYMax = Math.max(...figureProfile.map((p) => p[1]));
   function buildHumanGeometry() {
@@ -190,9 +191,20 @@ export function createHumanLibrary(
         const warp =
           0.7 * Math.sin(v * 7 + Math.sin(u * 3)) +
           0.28 * Math.sin(v * 17 + Math.cos(u * 2));
-        const grain = Math.sin(u * 22 + warp * 3);
-        const fine = Math.sin(u * 91 + warp * 8);
-        const pores = Math.sin(u * 173 + Math.sin(v * 53) * 0.6);
+        // Geschwungene Figur: Maserung quer, also ringförmig um die Figur.
+        // Der Verlauf hängt dann von der Höhe ab; der Verzug nur von ganzzahligen
+        // Vielfachen von u, damit die Naht hinten unsichtbar bleibt.
+        // Gleiche Streifenzahl wie längs (22 / 91 / 173), da Umfang und Höhe ähnlich sind.
+        const along = crossGrain ? v * Math.PI * 2 : u;
+        const across = crossGrain ? u : v * Math.PI * 2;
+        const crossWarp = crossGrain
+          ? 0.7 * Math.sin(across * 2 + Math.sin(along * 3)) + 0.28 * Math.sin(across * 3 + Math.cos(along * 2))
+          : warp;
+        const grain = Math.sin(along * 22 + crossWarp * 3);
+        const fine = Math.sin(along * 91 + crossWarp * 8);
+        const pores = crossGrain
+          ? Math.sin(along * 173 + Math.sin(across * 53) * 0.6)
+          : Math.sin(u * 173 + Math.sin(v * 53) * 0.6);
         const shade = Math.round(
           240 +
             grain * 9 +

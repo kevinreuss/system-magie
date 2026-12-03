@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { rooms, getSelectedRoomId } from '../rooms';
 import { createTable } from './table';
-import { uniqueFigureName } from '../state/figureNames';
-import { createFigureLibrary, figureTypes, type FigureType } from '../figures';
+import { createFigureLibrary, type FigureType } from '../figures';
 import { createPreviewCache } from '../figures/previews';
 import { figureScaleForSize } from '../figures/size';
 import type { FigureMesh } from '../figures/types';
@@ -76,7 +75,7 @@ export function createScene(
       figureBounds.copy(mesh.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld);
       const label = labels.get(id)!;
       projectedLabel.set(root.position.x, figureBounds.max.y + 0.025, root.position.z).project(camera);
-      const visible = figureView.activeId !== id && projectedLabel.z > -1 && projectedLabel.z < 1;
+      const visible = label.textContent !== '' && figureView.activeId !== id && projectedLabel.z > -1 && projectedLabel.z < 1;
       label.hidden = !visible;
       if (visible) {
         label.style.transform = `translate(-50%, -100%) translate(${(projectedLabel.x + 1) * renderer.domElement.clientWidth / 2}px, ${(1 - projectedLabel.y) * renderer.domElement.clientHeight / 2}px)`;
@@ -129,7 +128,8 @@ export function createScene(
     group.add(mesh);
     group.position.set(0, BOARD_TOP_Y, 0);
     const id = ++figureId;
-    const name = uniqueFigureName(figureTypes[type].name, placements.map((figure) => figure.name));
+    // Neue Figuren starten ohne Namen; ohne Namen gibt es kein Schild.
+    const name = '';
     group.userData.figureId = id;
     group.userData.mesh = mesh;
     figuresRoot.add(group);
@@ -226,7 +226,7 @@ export function createScene(
       const p = getPlacementById(id);
       if (!p) return;
       p.name = name;
-      labels.get(id)!.textContent = name.trim() || `Figur ${id}`;
+      labels.get(id)!.textContent = name.trim();
       publish();
     },
     enterFigureView(id) {

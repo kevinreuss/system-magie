@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>System-Magie – Themenfigur V44</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f2f0ec;font-family:Arial,sans-serif}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+h2{font-size:18px;color:#333;font-weight:600;margin:0}
+canvas{width:min(96vw,700px);height:min(76vh,760px);display:block;touch-action:none}
+p{font-size:14px;color:#555;margin:0 12px;text-align:center}
+</style></head><body><main>
+<h2>Themenfigur – Grundkörper V44</h2>
+<canvas id="gl" width="900" height="900"></canvas>
+<p>Waagerecht ziehen: rundherum drehen. Senkrecht ziehen: Blickwinkel von vorne bis oben verändern.</p>
+</main><script>
+const canvas=document.getElementById('gl');
+const gl=canvas.getContext('webgl',{antialias:true,alpha:true});
+if(!gl){document.querySelector('p').textContent='WebGL wird von diesem Browser leider nicht unterstützt.';}
+else{
+const vs=`
+attribute vec3 aPos;
+attribute vec3 aNormal;
+uniform mat4 uMVP;
+uniform mat4 uModel;
+varying vec3 vObject;
+varying vec3 vNormal;
+void main(){
+ vObject=aPos;
+ vNormal=normalize(mat3(uModel)*aNormal);
+ gl_Position=uMVP*vec4(aPos,1.0);
+}`;
+const fs=`
+precision highp float;
+varying vec3 vObject;
+varying vec3 vNormal;
+void main(){
+ float t=clamp((vObject.x/0.78+0.48)/0.96,0.0,1.0);
+ t=t*t*(3.0-2.0*t);
+ float base=mix(0.0314,1.0,t);
+ vec3 N=normalize(vNormal);
+ vec3 L=normalize(vec3(-0.35,0.60,-0.72));
+ float diffuse=max(0.0,dot(N,L));
+ float shade=0.90+0.10*diffuse;
+ float c=clamp(base*shade,0.0,1.0);
+ gl_FragColor=vec4(vec3(c),1.0);
+}`;
+function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(sh);return sh}
+const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw gl.getProgramInfoLog(program);
+gl.useProgram(program);
+const latN=120,lonN=240,radius=.78,halfHeight=.91,capShape=.62;
+const positions=[],normals=[],indices=[];
+for(let i=0;i<=latN;i++){
+ const lat=-Math.PI/2+Math.PI*i/latN;
+ const sin=Math.sin(lat),cos=Math.max(0,Math.cos(lat));
+ const ring=Math.pow(cos,.78);
+ const height=halfHeight*Math.sign(sin)*Math.pow(Math.abs(sin),capShape);
+ for(let j=0;j<=lonN;j++){
+  const lon=2*Math.PI*j/lonN;
+  const nx=Math.cos(lon)*Math.pow(cos,.22);
+  const nz=Math.sin(lon)*Math.pow(cos,.22);
+  const ny=Math.sign(sin)*Math.pow(Math.abs(sin),1-capShape);
+  positions.push(radius*ring*Math.cos(lon),height,radius*ring*Math.sin(lon));
+  const nlen=Math.hypot(nx,ny,nz)||1;normals.push(nx/nlen,ny/nlen,nz/nlen);
+ }
+}
+for(let i=0;i<latN;i++)for(let j=0;j<lonN;j++){
+ const a=i*(lonN+1)+j,b=a+1,c=a+lonN+1,d=c+1;
+ indices.push(a,c,b,b,c,d);
+}
+function buffer(data,loc,size){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0)}
+buffer(positions,gl.getAttribLocation(program,'aPos'),3);
+buffer(normals,gl.getAttribLocation(program,'aNormal'),3);
+const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+const uMVP=gl.getUniformLocation(program,'uMVP'),uModel=gl.getUniformLocation(program,'uModel');
+let yaw=-.55,elevation=.12,drag=false,lastX=0,lastY=0;
+function perspective(fov,aspect,near,far){const f=1/Math.tan(fov/2),nf=1/(near-far);return [f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]}
+function multiply(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+function rotY(a){const c=Math.cos(a),s=Math.sin(a);return [c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]}
+function lookAt(eye,center,up){
+ const norm=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)};
+ const sub=(a,b)=>a.map((x,i)=>x-b[i]);
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const z=norm(sub(eye,center)),x=norm(cross(up,z)),y=cross(z,x);
+ return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-x.reduce((s,v,i)=>s+v*eye[i],0),-y.reduce((s,v,i)=>s+v*eye[i],0),-z.reduce((s,v,i)=>s+v*eye[i],0),1];
+}
+function render(){
+ const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
+ const model=rotY(yaw);
+ const dist=3.5,eye=[0,dist*Math.sin(elevation),dist*Math.cos(elevation)];
+ const up=[0,Math.cos(elevation),-Math.sin(elevation)];
+ const view=lookAt(eye,[0,0,0],up),proj=perspective(Math.PI/4,w/h,.1,100);
+ const mvp=multiply(proj,multiply(view,model));
+ gl.uniformMatrix4fv(uMVP,false,new Float32Array(mvp));gl.uniformMatrix4fv(uModel,false,new Float32Array(model));
+ gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+}
+canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ yaw+=(e.clientX-lastX)*.012;
+ elevation=Math.max(-.20,Math.min(1.52,elevation+(e.clientY-lastY)*.012));
+ lastX=e.clientX;lastY=e.clientY;render();
+});
+canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+window.addEventListener('resize',render);render();
+}
+</script></body></html>

@@ -1,13 +1,14 @@
 import { useRef, useState, type ReactNode, type RefObject } from 'react';
 
 /** Shared hover branch, also operable with touch and the keyboard. */
-export function FlyoutBranch({ label, id, direction, children, disabled = false, buttonRef }: {
+export function FlyoutBranch({ label, id, direction, children, disabled = false, buttonRef, panelClassName = '' }: {
   label: string;
   id: string;
   direction: 'left' | 'right';
   children: ReactNode;
   disabled?: boolean;
   buttonRef?: RefObject<HTMLButtonElement | null>;
+  panelClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const ownButton = useRef<HTMLButtonElement>(null);
@@ -37,7 +38,7 @@ export function FlyoutBranch({ label, id, direction, children, disabled = false,
       <svg className="flyout-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg>
     </button>
     {open && <div className="flyout-bridge">
-      <div className="cascade-panel flyout-panel" id={id} ref={panel} role="group" aria-label={label}
+      <div className={`cascade-panel flyout-panel ${panelClassName}`} id={id} ref={panel} role="group" aria-label={label}
         onKeyDown={(event) => {
           if (event.key === leaveKey || event.key === 'Escape') {
             event.preventDefault(); event.stopPropagation();

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FigureData, SceneController } from '../state/types';
 import { FigureColorPicker } from './FigureColorPicker';
 import { FigureSizePicker } from './FigureSizePicker';
+import { categoryFeatures, figureType } from '../figures';
 export function FigureRow({
   figure,
   selected,
@@ -11,6 +12,7 @@ export function FigureRow({
   selected: boolean;
   controller: SceneController;
 }) {
+  const features = categoryFeatures[figureType(figure.type).category];
   const [name, setName] = useState(figure.name);
   useEffect(() => setName(figure.name), [figure.name]);
   return (
@@ -28,43 +30,44 @@ export function FigureRow({
         controller.selectFigure(figure.id);
       }}
     >
-      <label className="property-field property-name"><span className="property-label">Name</span>
+      {features.name && <label className="property-field property-name"><span className="property-label">Name</span>
       <input
         type="text"
         className="figure-name-input"
         value={name}
-        aria-label="Name der Figur"
+        aria-label="Name"
+        placeholder="Ohne Namen"
         onChange={(event) => {
           setName(event.target.value);
           controller.setName(figure.id, event.target.value);
         }}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
-            const normalized = name.trim() || `Figur ${figure.id}`;
+            const normalized = name.trim();
             setName(normalized);
             controller.setName(figure.id, normalized);
           }
         }}
         onBlur={() => {
-          const normalized = name.trim() || `Figur ${figure.id}`;
+          const normalized = name.trim();
           setName(normalized);
           controller.setName(figure.id, normalized);
         }}
       />
-      </label>
-      <div className="property-field"><span className="property-label">Farbe</span>
+      </label>}
+      {features.color && <div className="property-field"><span className="property-label">Farbe</span>
       <FigureColorPicker
         figure={figure}
         controller={controller}
       />
-      </div>
+      </div>}
       <div className="property-field">
       <FigureSizePicker
         figure={figure}
         controller={controller}
       />
       </div>
-      <button
+      {features.figureView && <button
         type="button"
         className="btn-figure-view"
         title="Figurensicht"
@@ -86,12 +89,12 @@ export function FigureRow({
           <circle cx="12" cy="12" r="2" />
         </svg>
         Sicht einnehmen
-      </button>
+      </button>}
       <button
         type="button"
         className="btn-delete-icon"
         title="Löschen"
-        aria-label="Figur löschen"
+        aria-label="Löschen"
         onClick={() => {
           controller.removeFigure(figure.id);
         }}
@@ -110,7 +113,7 @@ export function FigureRow({
           <path d="M19 6l-1 14H6L5 6" />
           <path d="M10 11v6M14 11v6" />
         </svg>
-        Figur löschen
+        Löschen
       </button>
     </li>
   );
