@@ -42,6 +42,37 @@ function canvasTexture(width: number, height: number, draw: (ctx: CanvasRenderin
   return texture;
 }
 
+/**
+ * Weicher Nebelfleck: Kern deckend, weich auslaufend wie Verlauf plus blur() der Vorlage.
+ * Bewusst nicht per Canvas-Verlauf: Mobile Browser (v. a. Safari) dithern Verläufe pro
+ * Farbkanal, und beim Hochladen ohne vormultipliziertes Alpha wird dieses Rauschen an
+ * den fast durchsichtigen Rändern stark verstärkt, das ergibt bunte Pixel im Nebel.
+ * Hier bleibt die Farbe überall exakt weiß, nur Alpha verläuft.
+ */
+function fogPuffTexture(size = 128) {
+  const stops: [number, number][] = [[0, 1], [0.3, 0.9], [0.65, 0.35], [1, 0]];
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const t = Math.min(1, Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) / (size / 2));
+      let k = 1;
+      while (k < stops.length - 1 && t > stops[k][0]) k++;
+      const [t0, a0] = stops[k - 1];
+      const [t1, a1] = stops[k];
+      const i = (y * size + x) * 4;
+      data[i] = data[i + 1] = data[i + 2] = 255;
+      data[i + 3] = Math.round(255 * (a0 + (a1 - a0) * (t - t0) / (t1 - t0)));
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 function glowing(material: THREE.MeshStandardMaterial) {
   material.emissive.copy(material.color);
   material.emissiveMap = material.map;
@@ -245,16 +276,7 @@ function createWall(textures: SymbolTextures) {
 type SymbolTextures = ReturnType<typeof createTextures>;
 function createTextures() {
   const random = seededRandom(3);
-  const fogPuff = canvasTexture(128, 128, (ctx) => {
-    // Kern deckend, weich auslaufend wie Verlauf plus blur() der Vorlage.
-    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(0.3, 'rgba(255,255,255,0.9)');
-    g.addColorStop(0.65, 'rgba(255,255,255,0.35)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 128);
-  });
+  const fogPuff = fogPuffTexture();
   const grain = canvasTexture(256, 512, (ctx) => {
     ctx.fillStyle = '#f7f4ed';
     ctx.fillRect(0, 0, 256, 512);
