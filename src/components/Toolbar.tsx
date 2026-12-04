@@ -148,7 +148,12 @@ export function Toolbar({ state, controller }: { state: SceneState; controller: 
     figureTools = <>
       <span className="tb-sep" />
       {features.name
-        ? item('name', 'center', trigger('name', `Name: ${label}`, chip, 'tb-chip'), 'Name',
+        // Wie Farbe und Größe: Beschriftung plus aktueller Wert, damit man sieht, dass man hier umbenennt.
+        ? item('name', 'center', trigger('name', selected.name ? `Name: ${selected.name}` : 'Name vergeben', <>
+          <img className="tb-figure-icon" src={figureIcon(selected.type)} alt="" />
+          <span className="tb-text">Name</span>
+          <span className={`tb-name tb-value${selected.name ? '' : ' is-empty'}`}>
+            {selected.name || 'Name vergeben…'}</span></>, 'tb-chip'), 'Name',
           <FigureNameField figure={selected} controller={controller} onDone={() => close(true)} />, { keepTop: true })
         : <span className="tb-btn tb-chip is-static" title={label}>{chip}</span>}
       {features.color && item('color', 'center',
@@ -175,12 +180,15 @@ export function Toolbar({ state, controller }: { state: SceneState; controller: 
   return <div id="toolbar-wrap">
     <div id="toolbar" ref={root} role="group" aria-label="Werkzeugleiste">
       {inView
+        // In der Figurensicht zählt nur der Weg zurück.
         ? <button type="button" className="tb-btn tb-outline" onClick={() => controller?.exitFigureView()}>
           {icons.back}<span>Sicht beenden</span></button>
-        : menu}
-      {figureTools}
-      <span className="tb-sep" />
-      {add}
+        : <>
+          {menu}
+          {figureTools}
+          <span className="tb-sep" />
+          {add}
+        </>}
     </div>
   </div>;
 }

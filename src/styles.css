@@ -50,6 +50,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-gold
 .tb-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .tb-swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #ffffff66; box-shadow: inset 0 0 0 1px #0003; flex-shrink: 0; }
 .tb-value { font-variant-numeric: tabular-nums; color: #f5dfba; }
+.tb-name.tb-value { font-weight: 500; }
+.tb-value.is-empty { color: #ffffff80; font-style: italic; font-weight: 400; }
 .tb-mobile-only { display: none; }
 
 /* --- Fenster unter der Leiste (auf dem Handy: Blatt von unten) --- */
