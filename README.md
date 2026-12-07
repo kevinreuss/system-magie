@@ -33,7 +33,7 @@ Ein Merge in `main` startet die Veröffentlichung automatisch. Bei einem manuell
 
 ## Aufbau
 
-- `src/components/`: React-Oberfläche: Leiste oben (`Toolbar.tsx`) mit Menü, Hinzufügen und den Eigenschaften der ausgewählten Figur.
+- `src/components/`: React-Oberfläche: Leiste oben links (`Toolbar.tsx`) mit Menü, Hinzufügen und den Eigenschaften der ausgewählten Figur.
 - `src/scene/`: Szene, Tisch, Auswahl, Maus-/Touch-Steuerung, Figurensicht und Ressourcenfreigabe.
 - `src/figures/`: Menschenfigur, Leuchtfigur, Farbauswahl, Größen und Vorschauen.
 - `src/rooms/`: Raumkatalog und Winterraum mit Beleuchtung, Startkamera und Aufstellfläche.

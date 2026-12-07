@@ -17,8 +17,8 @@ const model = (name: string, heightMeters: number, eye: [number, number, number]
 export const animalModels = {
   // Stehender Hund, Widerrist etwa 0,58 m.
   dog: model('Hund', 0.8, [0, 0.476, 0.771], new URL('../../animals/meshy-ai/optimiert/hund.glb', import.meta.url)),
-  // Sitzende Katze.
-  cat: model('Katze', 0.4, [0, 0.593, 0.84], new URL('../../animals/meshy-ai/optimiert/katze.glb', import.meta.url)),
+  // Sitzende Katze, bewusst 50 % größer als lebensecht (0,4 m).
+  cat: model('Katze', 0.6, [0, 0.593, 0.84], new URL('../../animals/meshy-ai/optimiert/katze.glb', import.meta.url)),
   // Pferd, Widerrist etwa 1,6 m (71 % der Modellhöhe), Ohrspitzen bei 2,2 m.
   horse: model('Pferd', 2.2, [0, 0.458, 0.776], new URL('../../animals/meshy-ai/optimiert/pferd.glb', import.meta.url)),
 };

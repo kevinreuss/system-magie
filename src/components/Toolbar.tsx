@@ -14,7 +14,7 @@ const iconFiles = import.meta.glob<string>('../assets/figure-icons/*.png', { eag
 const figureIcon = (type: FigureType) => iconFiles[`../assets/figure-icons/${type}.png`];
 
 type Panel = 'menu' | 'add' | 'name' | 'color' | 'size' | 'more';
-type Align = 'start' | 'center' | 'end';
+type Align = 'start' | 'center';
 
 const svg = (children: ReactNode) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
   strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
@@ -120,7 +120,7 @@ export function Toolbar({ state, controller }: { state: SceneState; controller: 
     <p className="pop-note">Beim Raumwechsel startet die Aufstellung neu.</p>
   </>);
 
-  const add = item('add', 'end',
+  const add = item('add', 'start',
     trigger('add', 'Hinzufügen', <>{icons.plus}<span className="tb-text">Hinzufügen</span></>, 'tb-primary'),
     'Hinzufügen', (Object.keys(figureCategories) as FigureCategory[]).map((category) =>
       <section key={category} className="add-section">
@@ -149,7 +149,7 @@ export function Toolbar({ state, controller }: { state: SceneState; controller: 
       <span className="tb-sep" />
       {features.name
         // Wie Farbe und Größe: Beschriftung plus aktueller Wert, damit man sieht, dass man hier umbenennt.
-        ? item('name', 'center', trigger('name', selected.name ? `Name: ${selected.name}` : 'Name vergeben', <>
+        ? item('name', 'start', trigger('name', selected.name ? `Name: ${selected.name}` : 'Name vergeben', <>
           <img className="tb-figure-icon" src={figureIcon(selected.type)} alt="" />
           <span className="tb-text">Name</span>
           <span className={`tb-name tb-value${selected.name ? '' : ' is-empty'}`}>
@@ -184,10 +184,11 @@ export function Toolbar({ state, controller }: { state: SceneState; controller: 
         ? <button type="button" className="tb-btn tb-outline" onClick={() => controller?.exitFigureView()}>
           {icons.back}<span>Sicht beenden</span></button>
         : <>
+          {/* Feste Knöpfe zuerst: Figuren-Werkzeuge klappen nach rechts auf, ohne sie zu verschieben. */}
           {menu}
-          {figureTools}
           <span className="tb-sep" />
           {add}
+          {figureTools}
         </>}
     </div>
   </div>;
